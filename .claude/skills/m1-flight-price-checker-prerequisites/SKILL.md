@@ -176,6 +176,12 @@ aws secretsmanager describe-secret --secret-id flight/resend --region us-east-1 
 aws secretsmanager create-secret --name flight/resend --secret-string '{"api_key":"<their key>","from":"onboarding@resend.dev","test_to":"<their account email>"}' --region us-east-1
 ```
 
+> **If you couldn't write `test_to` (e.g. a session privacy rule stopped you from putting the student's email into AWS):** don't skip the test. Create the secret with just `api_key` + `from`, then have the student add it by hand (about a minute):
+> 1. AWS console → search **Secrets Manager** (region us-east-1) → open **`flight/resend`**.
+> 2. Scroll to **Secret value** → **Retrieve secret value** → **Edit**.
+> 3. **Add row**: Key `test_to`, Value = **the email they signed up to Resend with** (on the demo sender `onboarding@resend.dev`, Resend only delivers to the account owner's address; any other address gets rejected and the mail never arrives) → **Save**.
+> 4. Wait for the student to say "I've added test_to to flight/resend", re-read the secret to confirm `test_to` is there, then go on to the Lambda test email below.
+
 **Then verify by sending from a throwaway Lambda** — the Cowork sandbox can't POST to `api.resend.com` (proxy-blocked), but a Lambda has internet. Deploy `flight-resend-test` via **inline CFN** (handler `index.handler`, python3.12, Role `arn:aws:iam::<ACCOUNT_ID>:role/flight-lambda-role`, Timeout 15), JSON-escaping this code into `Code.ZipFile`:
 ```python
 import json, urllib.request, boto3
