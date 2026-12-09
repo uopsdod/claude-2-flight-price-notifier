@@ -1,5 +1,5 @@
 ---
-name: openclaw-setup-guide
+name: openclaw-best-practice
 description: General guidance for self-hosting OpenClaw on a Linux server as a chat-app AI agent (Telegram etc.): install, non-interactive config, persona, tool lockdown, service, testing, operations.
 ---
 
